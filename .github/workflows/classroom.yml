@@ -1,0 +1,80 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: insert
+      id: insert
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: insert
+        setup-command: ''
+        command: bash tests/insert_test.sh
+        timeout: 10
+        max-score: 2
+    - name: delete
+      id: delete
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: delete
+        setup-command: ''
+        command: bash tests/delete_test.sh
+        timeout: 10
+        max-score: 2
+    - name: feb error
+      id: feb-error
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: feb error
+        setup-command: ''
+        command: bash tests/feb_error.sh
+        timeout: 10
+        max-score: 2
+    - name: sort
+      id: sort
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: sort
+        setup-command: ''
+        command: bash tests/sorted.sh
+        timeout: 10
+        max-score: 3
+    - name: file read
+      id: file-read
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: file read
+        setup-command: ''
+        command: bash tests/file_read.sh
+        timeout: 10
+        max-score: 4
+    - name: file save
+      id: file-save
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: file save
+        setup-command: ''
+        command: bash tests/file_save.sh
+        timeout: 10
+        max-score: 4
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        INSERT_RESULTS: "${{steps.insert.outputs.result}}"
+        DELETE_RESULTS: "${{steps.delete.outputs.result}}"
+        FEB-ERROR_RESULTS: "${{steps.feb-error.outputs.result}}"
+        SORT_RESULTS: "${{steps.sort.outputs.result}}"
+        FILE-READ_RESULTS: "${{steps.file-read.outputs.result}}"
+        FILE-SAVE_RESULTS: "${{steps.file-save.outputs.result}}"
+      with:
+        runners: insert,delete,feb-error,sort,file-read,file-save
