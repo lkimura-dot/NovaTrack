@@ -1,8 +1,5 @@
 //  includes
-#include	"lab8.h"
-
-
-
+#include	"lab9.h"
 
 //Global Declarations
 int maxDay[12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}; //max numbers Jan-Dec
@@ -20,14 +17,18 @@ int
 main (int argc, char *argv[])
 {
 	int option;
+	pthread_t thread;
+	
 
-	if (argc == 1)
+	if (argc < 3)
 	{
-		printf("The name of the file is missing!\n");
+		printf("Missing arguments, include txt and binary\n");
 		return 1;
 	}
+
 	read_file (argv[1]);
 
+	pthread_create(&thread, NULL, save_to_binary_thread, (void *)argv[2]);
 	while (1)
 	{
 
@@ -57,6 +58,8 @@ main (int argc, char *argv[])
 
 			case 0:
 				printf ("exit\n");
+
+				pthread_join(thread,NULL);
 				save_file(argv[1]);
 				deleteAll(head);
 				return 0;

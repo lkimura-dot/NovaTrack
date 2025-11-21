@@ -1,5 +1,9 @@
 //  includes
-#include	"lab8.h"
+#include	"lab9.h"
+
+
+//declaring the lock/unlock
+pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
 typedef struct {
 	char temp_task[LEN];
@@ -50,4 +54,66 @@ void save_file (char *fName) {
 
 	printf("Succesfully saved all info into %s file\n", fName);
 
+}
+
+void read_binary (char *fName) {
+	FILE *fp = fopen(fName,"rb");
+	NODE *tempNode;
+
+	if (fp == NULL) {
+
+	printf("Could not open binary file\n");
+	return;
+	}
+
+	while (fread(&tempNode, sizeof(NODE), 1, fp) == 1) {// way to make faster w/ n?
+		printf("%d/%d\t%s\n", tempNode -> date[0], tempNode -> date[1], tempNode -> task);
+	}
+	fclose(fp);
+		printf("Binary file read  \n");
+
+
+}
+
+void *save_to_binary_thread(void *arg) { 
+	char *fName = (char*) arg;
+
+	while (1) { //see if exited func
+
+		sleep(15);
+
+		pthread_mutex_lock(&lock);
+
+	save_binary(fName);
+
+		pthread_mutex_unlock(&lock);
+	}
+
+	return NULL;
+
+}
+
+void save_binary (char *fName) {
+
+	FILE *fp = fopen(fName, "wb");
+	NODE *currSave = head;
+
+	if(fp ==NULL) {
+		printf("binary file could not be opened\n");
+		return;
+	}
+	while (currSave != NULL) {
+		if(fwrite(currSave, sizeof(NODE), 1, fp) != 1) {
+			printf("Node could not be written into binary\n");
+			fclose(fp);
+			return;
+
+		}
+		currSave = currSave-> next;
+
+	}
+
+	fclose(fp);
+
+	printf("Data uploaded to binary\n");
 }

@@ -10,9 +10,15 @@
 #include	<stdio.h>
 #include	<string.h>
 #include	<stdlib.h>
+#include	<unistd.h>
+#include	<pthread.h>
 
 // defines
 #define LEN 200
+
+
+
+
 
 //Global linked-list
 typedef struct node {
@@ -38,6 +44,9 @@ void	read_file(char *fName);
 void	save_file(char *fName);
 void	deleteAll();
 void	showBackwards();
+void	read_binary(char *fName);
+void	save_binary(char *fName);
+void	*save_to_binary_thread(void *arg);
 
 
 
