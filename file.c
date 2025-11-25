@@ -58,9 +58,14 @@ void save_file (char *fTxt) {
 
 void readBinary (char *fBin) {
 	FILE *fp = fopen(fBin,"rb");
+		
+	if (!fp) {
+		printf("the binary file could not be opened\n");
+	}
+
 	NODE temp;
 	printf("Contents within binary file: \n");
-	while (fread(&temp, sizeof(NODE), 1,fp)== 1) { //reads fp, put in temp
+	while (fread(&temp, sizeof(NODE) - 2 * sizeof(void*), 1, fp)== 1) { //reads fp, put in temp
 		printf(" %d/%d %s\n", temp.date[0], temp.date[1], temp.task);
 	}
 
@@ -82,15 +87,16 @@ void *saveBinary(void *arg) {
 	while(1) {
 		sleep(15);
 		while(newData != NULL) {
-			if(fwrite(newData, sizeof(NODE), 1, fp) != 1) {
+			if(fwrite(newData, sizeof(NODE) - 2 * sizeof(void*), 1, fp) != 1) {
 				printf("error with writing binary from recently added code");
 				pthread_mutex_unlock(&lock);
 				fclose(fp);
 				return NULL;
 			}
 
-			newData ->next;
+			newData = newData ->next;
 		}
+		printf("\nsaved binary\n");
 
 	}
 	pthread_mutex_unlock(&lock);
