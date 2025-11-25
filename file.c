@@ -92,7 +92,7 @@ void *saveBinary(void *arg) {
         while (tempSaveAll != NULL) {
             fwrite(tempSaveAll->date, sizeof(tempSaveAll->date), 1, fp);
             fwrite(tempSaveAll->task, sizeof(tempSaveAll->task), 1, fp);
-            curr = tempSaveAll->next;
+            tempSaveAll = tempSaveAll->next;
         }
 
         fclose(fp);
@@ -103,5 +103,4 @@ void *saveBinary(void *arg) {
         sleep(15);
 
 	}
-
-
+}
