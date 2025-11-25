@@ -26,13 +26,13 @@ main (int argc, char *argv[])
 		return 1;
 	}
 
-	read_file (argv[1]);
+	read_file (argv[1]); //first file should be txt
+	pthread_create(&thread, NULL, save_binary, (void *)argv[2]); //second file should be binary
 
-	pthread_create(&thread, NULL, save_to_binary_thread, (void *)argv[2]);
 	while (1)
 	{
 
-		printf("\nPick a choice:\n1. Insert\n2. Delete\n3. Show All Backwards\n4. Change\n0. Exit\n");
+		printf("\nPick a choice:\n1. Insert\n2. Delete\n3. Show All Backwards\n4. Change\n5. Show Binary\n0. Exit\n");
 		if (scanf ("%d", &option) != 1)
 		{
 			printf ("option error\n");
@@ -56,10 +56,14 @@ main (int argc, char *argv[])
 				change ();
 				break;
 
+			case 5:
+				read_binary(argv[2]);
+				break;
+
 			case 0:
 				printf ("exit\n");
 
-				pthread_join(thread,NULL);
+				pthread_cancel(thread);
 				save_file(argv[1]);
 				deleteAll(head);
 				return 0;

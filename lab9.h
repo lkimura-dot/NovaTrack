@@ -45,9 +45,7 @@ void	save_file(char *fName);
 void	deleteAll();
 void	showBackwards();
 void	read_binary(char *fName);
-void	save_binary(char *fName);
-void	*save_to_binary_thread(void *arg);
-
+void	*save_binary(void *arg);
 
 
 #endif

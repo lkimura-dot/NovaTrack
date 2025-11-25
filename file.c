@@ -21,7 +21,7 @@ void read_file(char *fName) {
 		return;
 	}
 
-	while (fgets(buffer, sizeof(buffer), fp) != NULL) { //checking for spaces ro anyhting other than characters
+	while (fgets(buffer, sizeof(buffer), fp) != NULL) { //checking for spaces or anything other than characters
 
 		buffer[strcspn(buffer, "\n")] = 0; //removing any \n
 
@@ -66,7 +66,7 @@ void read_binary (char *fName) {
 	return;
 	}
 
-	while (fread(&tempNode, sizeof(NODE), 1, fp) == 1) {// way to make faster w/ n?
+	while (fread(&tempNode, sizeof(NODE), 1, fp) == 1) {
 		printf("%d/%d\t%s\n", tempNode -> date[0], tempNode -> date[1], tempNode -> task);
 	}
 	fclose(fp);
@@ -75,45 +75,39 @@ void read_binary (char *fName) {
 
 }
 
-void *save_to_binary_thread(void *arg) { 
+void *save_binary(void *arg) {
+	
 	char *fName = (char*) arg;
+	FILE *fp = fopen(fName , "wb");
+
+	NODE *currSave;
 
 	while (1) { //see if exited func
 
 		sleep(15);
 
+		if(fp ==NULL) {
+            printf("binary file could not be opened\n");
+            return NULL;
+        }
 		pthread_mutex_lock(&lock);
+		currSave = head; //gets head of binary 15 sec
+        while (currSave != NULL) {
+                if(fwrite(currSave, sizeof(NODE), 1, fp) != 1) {
+                        printf("Node could not be written into binary\n");
+                        fclose(fp);
+                        return NULL;
 
-	save_binary(fName);
+                }
+                currSave = currSave-> next;
+        }
 
 		pthread_mutex_unlock(&lock);
+		printf("\nData uploaded to binary \n");
 	}
-
+	fclose(fp);
 	return NULL;
 
 }
 
-void save_binary (char *fName) {
 
-	FILE *fp = fopen(fName, "wb");
-	NODE *currSave = head;
-
-	if(fp ==NULL) {
-		printf("binary file could not be opened\n");
-		return;
-	}
-	while (currSave != NULL) {
-		if(fwrite(currSave, sizeof(NODE), 1, fp) != 1) {
-			printf("Node could not be written into binary\n");
-			fclose(fp);
-			return;
-
-		}
-		currSave = currSave-> next;
-
-	}
-
-	fclose(fp);
-
-	printf("Data uploaded to binary\n");
-}
