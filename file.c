@@ -63,10 +63,13 @@ void readBinary (char *fBin) {
 		printf("the binary file could not be opened\n");
 	}
 
-	NODE temp;
+	int date[2];
+	char task[LEN];
+
 	printf("Contents within binary file: \n");
-	while (fread(&temp, sizeof(NODE) - 2 * sizeof(void*), 1, fp)== 1) { //reads fp, put in temp
-		printf(" %d/%d %s\n", temp.date[0], temp.date[1], temp.task);
+
+	while (fread(date, sizeof(date), 1, fp) == 1 && fread(task, sizeof(task),1, fp) == 1) { //reads fp, put in temp
+		printf(" %d/%d %s\n", date[0], date[1], task);
 	}
 
 	fclose(fp);
@@ -74,12 +77,14 @@ void readBinary (char *fBin) {
 
 void *saveBinary(void *arg) {
 	char *fName = (char *)arg;
+	FILE *fp;
 	NODE *tempSaveAll;
 
 	while(1) {
-
+		sleep(15);
+		
 		pthread_mutex_lock(&lock);
-		FILE *fp = fopen(fName, "wb");
+		fp = fopen(fName, "wb");
         if (!fp) {
             printf("error with opening binary file\n");
             pthread_mutex_unlock(&lock);
@@ -87,7 +92,7 @@ void *saveBinary(void *arg) {
             continue;
 			}
 
-		NODE *tempSaveAll = head;
+		tempSaveAll = head;
 
         while (tempSaveAll != NULL) {
             fwrite(tempSaveAll->date, sizeof(tempSaveAll->date), 1, fp);
@@ -99,8 +104,6 @@ void *saveBinary(void *arg) {
         pthread_mutex_unlock(&lock);
 
         printf("Saved binary file.\n");
-
-        sleep(15);
 
 	}
 }
