@@ -17,7 +17,7 @@ int
 main (int argc, char *argv[])
 {
 	int option;
-	pthread_t thread;
+	pthread_t thread; //tread for saving file (bin to txt)
 	
 
 	if (argc < 3)
@@ -26,8 +26,8 @@ main (int argc, char *argv[])
 		return 1;
 	}
 
-	read_file (argv[1]); //first file should be txt
-	pthread_create(&thread, NULL, save_binary, (void *)argv[2]); //second file should be binary
+	read_file (argv[1]); //funct in file.c scans inside txt file
+	pthread_create(&thread, NULL, saveBinary, (void *)argv[2]); //Allows saveBinary in file.c to run concurrently with program
 
 	while (1)
 	{
@@ -57,7 +57,7 @@ main (int argc, char *argv[])
 				break;
 
 			case 5:
-				read_binary(argv[2]);
+				readBinary(argv[2]);
 				break;
 
 			case 0:

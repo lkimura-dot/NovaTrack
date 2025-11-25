@@ -5,14 +5,14 @@
 //declaring the lock/unlock
 pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
-typedef struct {
+typedef struct { //dont need?
 	char temp_task[LEN];
 	int temp_date[2];
 }TempInfo;
 
 
-void read_file(char *fName) {
-	FILE *fp = fopen(fName,"r");
+void read_file(char *fTxt) {
+	FILE *fp = fopen(fTxt,"r");
 	TempInfo tempData;
 	char buffer[LEN + 20]; //Need for printing, having a tab (Ex: do hw		3/19)
 
@@ -37,8 +37,8 @@ void read_file(char *fName) {
 }
 
 
-void save_file (char *fName) {
-	FILE *fp = fopen(fName, "w");
+void save_file (char *fTxt) {
+	FILE *fp = fopen(fTxt, "w");
 
 	NODE *tempSaving = head;
 
@@ -52,62 +52,51 @@ void save_file (char *fName) {
 		tempSaving = tempSaving->next;
 	}
 
-	printf("Succesfully saved all info into %s file\n", fName);
+	printf("Succesfully saved all info into %s file\n", fTxt);
 
 }
 
-void read_binary (char *fName) {
-	FILE *fp = fopen(fName,"rb");
-	NODE *tempNode;
+void readBinary (char *fBin) {
+	FILE *fp = fopen(fBin,"rb");
+	NODE temp;
+	printf("Contents within binary file: \n");
+	while (fread(&temp, sizeof(NODE), 1,fp)== 1) { //reads fp, put in temp
+		printf(" %d/%d %s\n", temp.date[0], temp.date[1], temp.task);
+	}
+
+	fclose(fp);
+}
+
+void *saveBinary(void *arg) {
+	char *fName = (char *)arg;
+	FILE *fp = fopen(fName, "wb");
+	NODE *newData;
 
 	if (fp == NULL) {
-
-	printf("Could not open binary file\n");
-	return;
+		printf("Binary file could nto be opened\n");
+		return NULL;
 	}
 
-	while (fread(&tempNode, sizeof(NODE), 1, fp) == 1) {
-		printf("%d/%d\t%s\n", tempNode -> date[0], tempNode -> date[1], tempNode -> task);
-	}
-	fclose(fp);
-		printf("Binary file read  \n");
-
-
-}
-
-void *save_binary(void *arg) {
-	
-	char *fName = (char*) arg;
-	FILE *fp = fopen(fName , "wb");
-
-	NODE *currSave;
-
-	while (1) { //see if exited func
-
+	pthread_mutex_lock(&lock);
+	newData = head;
+	while(1) {
 		sleep(15);
+		while(newData != NULL) {
+			if(fwrite(newData, sizeof(NODE), 1, fp) != 1) {
+				printf("error with writing binary from recently added code");
+				pthread_mutex_unlock(&lock);
+				fclose(fp);
+				return NULL;
+			}
 
-		if(fp ==NULL) {
-            printf("binary file could not be opened\n");
-            return NULL;
-        }
-		pthread_mutex_lock(&lock);
-		currSave = head; //gets head of binary 15 sec
-        while (currSave != NULL) {
-                if(fwrite(currSave, sizeof(NODE), 1, fp) != 1) {
-                        printf("Node could not be written into binary\n");
-                        fclose(fp);
-                        return NULL;
+			newData ->next;
+		}
 
-                }
-                currSave = currSave-> next;
-        }
-
-		pthread_mutex_unlock(&lock);
-		printf("\nData uploaded to binary \n");
 	}
+	pthread_mutex_unlock(&lock);
+
 	fclose(fp);
 	return NULL;
-
 }
 
 

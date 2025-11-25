@@ -40,12 +40,12 @@ void	delete (char *delete_task);
 void	readDelete(void);
 void	change(void); 
 void	showall (void);
-void	read_file(char *fName);
-void	save_file(char *fName);
+void	read_file(char *fTxt);
+void	save_file(char *fTxt);
 void	deleteAll();
 void	showBackwards();
-void	read_binary(char *fName);
-void	*save_binary(void *arg);
+void	readBinary(char *fBin);
+void	*saveBinary(void *arg);
 
 
 #endif
