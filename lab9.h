@@ -1,6 +1,6 @@
 //
 //      CSEN 11, Fall 25
-//      Lab 7: Added multiple files
+//      Lab 9: Added a binary file, two new functions saveBinary and readBinary
 //      <Lauren Kimura>
 //
 
@@ -15,9 +15,6 @@
 
 // defines
 #define LEN 200
-
-
-
 
 
 //Global linked-list

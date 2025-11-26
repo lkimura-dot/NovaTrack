@@ -1,23 +1,27 @@
-//  includes
 #include	"lab9.h"
 
-
-//declaring the lock/unlock
+//Global lock
 pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
-typedef struct { //dont need?
+
+//used in read_file
+typedef struct { 
 	char temp_task[LEN];
 	int temp_date[2];
-}TempInfo;
+} TempInfo;
 
-
-void read_file(char *fTxt) {
+/*
+ ***********************
+ *   Read File
+ ***********************
+ */
+void read_file(char *fTxt) { //funct used to get info from txt file
 	FILE *fp = fopen(fTxt,"r");
 	TempInfo tempData;
 	char buffer[LEN + 20]; //Need for printing, having a tab (Ex: do hw		3/19)
 
-	if (fp == NULL) { //no file to read, aka: error
-		printf("\nError with file being opened (read file)\n");
+	if (fp == NULL) {
+		printf("\nError with text file being opened\n");
 		return;
 	}
 
@@ -36,14 +40,18 @@ void read_file(char *fTxt) {
 	return;
 }
 
-
-void save_file (char *fTxt) {
+/*
+ ***********************
+ *  Save Files
+ ***********************
+ */
+void save_file (char *fTxt) { //When exiting program (Pressing 0), this function runs
 	FILE *fp = fopen(fTxt, "w");
 
 	NODE *tempSaving = head;
 
 	if (fp == NULL) {
-		printf("\nError with file being opened (write file)\n");
+		printf("\nError with opening txt file\n");
 		return;
 	}
 
@@ -56,7 +64,12 @@ void save_file (char *fTxt) {
 
 }
 
-void readBinary (char *fBin) {
+/*
+ ***********************
+ *  Read + Shows Binary
+ ***********************
+ */
+void readBinary (char *fBin) { //when 5 is pressed shows all data in binary file
 	FILE *fp = fopen(fBin,"rb");
 		
 	if (!fp) {
@@ -75,7 +88,12 @@ void readBinary (char *fBin) {
 	fclose(fp);
 }
 
-void *saveBinary(void *arg) {
+/*
+ ***********************
+ *  Save To Binary (every 15 sec)
+ ***********************
+ */
+void *saveBinary(void *arg) { //Thread executes this function, runs every 15 seconds and saves new info into binary
 	char *fName = (char *)arg;
 	FILE *fp;
 	NODE *tempSaveAll;

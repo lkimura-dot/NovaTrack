@@ -1,4 +1,3 @@
-//  includes
 #include	"lab9.h"
 
 //Global Declarations
@@ -17,16 +16,16 @@ int
 main (int argc, char *argv[])
 {
 	int option;
-	pthread_t thread; //tread for saving file (bin to txt)
+	pthread_t thread; //thread for auto save into binary
 	
 
-	if (argc < 3)
+	if (argc < 3) //run: lab9 finalSave.txt tempSave.bin
 	{
 		printf("Missing arguments, include txt and binary\n");
 		return 1;
 	}
 
-	read_file (argv[1]); //funct in file.c scans inside txt file
+	read_file (argv[1]); //See file.c
 	pthread_create(&thread, NULL, saveBinary, (void *)argv[2]); //Allows saveBinary in file.c to run concurrently with program
 
 	while (1)
