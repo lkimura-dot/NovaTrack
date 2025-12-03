@@ -1,5 +1,11 @@
 //  includes
 #include	"lab9.h"
+
+
+//declaring a lock from lab9.h
+pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+
 /*
  ***********************
  *  read task
@@ -13,6 +19,7 @@ void  readInsert()
 	int date_input[2];
 	NODE *p = head;
 
+	pthread_mutex_lock(&lock);
 
 	//Enter task
     printf("\nEnter task:");
@@ -39,13 +46,14 @@ void  readInsert()
                 return;
         }
 
-	//chack for valid date
+	//check for valid date
 	 if(date_input[0]>12 || date_input[1] > maxDay[date_input[0]-1] ) { //checks month
             printf("Error, can't type a month higher than 12 or a day higher than 31");
 			return;
         }
 
 		insert(task_input, date_input);
+		pthread_mutex_unlock(&lock);
 
 }
 
@@ -119,6 +127,9 @@ void insert (char *current_task, int *current_date)
 void readDelete () {
 	char delete_input[200];
     char ch1, ch2;
+
+	pthread_mutex_lock(&lock);
+
     printf("Options:\n");
     showall();
     printf("\nType name of what you would like to delete: ");
@@ -128,6 +139,7 @@ void readDelete () {
         return;
     }
 	delete(delete_input);
+	pthread_mutex_unlock(&lock);
 	return;
 }
 
@@ -214,6 +226,7 @@ void change (void) {
 	char change_input[200];
     int newDate_input[2];
 	char ch1, ch2;
+	pthread_mutex_lock(&lock);
     printf("\nOptions: \n");
 
     showall();
@@ -236,7 +249,7 @@ void change (void) {
 
     delete(change_input);
     insert(change_input, newDate_input);
-
+	pthread_mutex_unlock(&lock);
 	return;
 
 }

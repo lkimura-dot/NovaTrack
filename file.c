@@ -1,9 +1,5 @@
 #include	"lab9.h"
 
-//Global lock
-pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
-
-
 //used in read_file
 typedef struct { 
 	char temp_task[LEN];
@@ -70,6 +66,7 @@ void save_file (char *fTxt) { //When exiting program (Pressing 0), this function
  ***********************
  */
 void readBinary (char *fBin) { //when 5 is pressed shows all data in binary file
+	pthread_mutex_lock(&lock);
 	FILE *fp = fopen(fBin,"rb");
 		
 	if (!fp) {
@@ -80,12 +77,13 @@ void readBinary (char *fBin) { //when 5 is pressed shows all data in binary file
 	char task[LEN];
 
 	printf("Contents within binary file: \n");
-
 	while (fread(date, sizeof(date), 1, fp) == 1 && fread(task, sizeof(task),1, fp) == 1) { //reads fp, put in temp
+		
 		printf(" %d/%d %s\n", date[0], date[1], task);
 	}
 
 	fclose(fp);
+	pthread_mutex_unlock(&lock);
 }
 
 /*

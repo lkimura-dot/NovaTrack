@@ -29,6 +29,9 @@ typedef struct node {
 extern NODE *head;
 extern int maxDay[12];
 
+//Global initializer of lock
+extern pthread_mutex_t lock;
+
 // functions
 int		main (int argc, char *argv[]);
 void	readInsert	(void);
